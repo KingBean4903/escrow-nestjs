@@ -1,0 +1,18 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaClient } from './generated/prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+const connectionString = `${process.env.DATABASE_URL}`;
+
+console.log(`DB String, ${connectionString}`)
+
+@Injectable()
+export class PrismaService extends PrismaClient {
+								constructor() {
+																const adapter = new PrismaPg({ connectionString });
+																super({ adapter });
+								}
+}

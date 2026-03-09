@@ -1,0 +1,59 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Milestone {
+  id          String          @id @default(uuid())
+  escrowId    String
+  title       String
+  amount      Decimal
+  status      MilestoneStatus @default(PENDING)
+  deliveredAt DateTime?
+  approvedAt  DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  escrow      Escrow          @relation(fields: [escrowId], references: [id])
+  @@index([escrowId])
+}
+
+model Escrow {
+  id              String       @id @default(uuid())
+  sellerId        String
+  currency        String
+  amount          Decimal
+  description     String?
+  autoReleaseDays Int?
+  status          EscrowStatus @default(CREATED)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  buyerId         String
+  milestones      Milestone[]
+
+  @@index([sellerId])
+  @@index([buyerId])
+}
+
+enum MilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  DELIVERED
+  APPROVED
+  RELEASED
+  DISPUTED
+}
+
+enum EscrowStatus {
+  CREATED
+  FUNDED
+  IN_PROGRESS
+  DELIVERED
+  RELEASED
+  DISPUTED
+  CANCELLED
+}
